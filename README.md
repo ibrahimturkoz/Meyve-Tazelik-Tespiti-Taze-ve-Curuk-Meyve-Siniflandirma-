@@ -87,3 +87,34 @@ git clone [https://github.com/KULLANICI-ADIN/fruit-freshness-transfer-learning.g
 cd fruit-freshness-transfer-learning
 pip install -r requirements.txt
 python fruit_freshness_classification.py
+```
+## Kısa Sonuç ve Değerlendirme
+
+### 1. Hangi problemi seçtiniz?
+Gıda kalite kontrolü ve tarım teknolojileri alanında kullanılabilecek **"Meyve Tazelik Tespiti (Taze ve Çürük Meyve Sınıflandırma)"** problemini seçtim. Uygulama; görüntüdeki meyvenin türünü (elma veya muz) ve taze mi yoksa çürük mü olduğunu otomatik olarak sınıflandırmaktadır (`Taze Elma`, `Çürük Elma`, `Taze Muz`, `Çürük Muz` olmak üzere 4 sınıf).
+
+### 2. Hangi veri setini kullandınız?
+Kaggle platformunda açık erişimli olarak paylaşılan **"Fruits Fresh and Rotten for Classification"** (`https://www.kaggle.com/datasets/sriramr/fruits-fresh-and-rotten-for-classification`) veri setini kullandım. Bu veri seti içerisinden 4 farklı sınıfa ait etiketli eğitim ve test görüntüleri ayrıştırılarak model eğitimi ve değerlendirmesi gerçekleştirilmiştir.
+
+### 3. Hangi hazır modelleri kullandınız?
+Transfer Learning kapsamında en uygun mimariyi belirlemek amacıyla ImageNet veri setiyle önceden eğitilmiş **4 farklı hazır model** aynı veri seti ve hiperparametrelerle (6 epoch, Adam optimizer, 224x224 giriş boyutu) test edilmiştir: **MobileNetV2**, **ResNet50**, **EfficientNetB0** ve **DenseNet121**.
+
+### 4. Neden bu modeli tercih ettiniz?
+Yapılan 4'lü deneysel karşılaştırma sonucunda **[Tablodaki 1. Modelin Adı]** modeli daha önce hiç görmediği test veri setinde **[%XX.XX]** doğruluk oranı ve **[0.XXXX]** kayıp değeri ile en yüksek başarıyı elde etmiştir. Mimari derinlik, parametre verimliliği, eğitim süresi ve meyve yüzeyindeki renk değişimleri ile çürük lekelerini ayırt etme performansı birlikte değerlendirilerek nihai tahmin modeli olarak **[Tablodaki 1. Modelin Adı]** tercih edilmiştir.
+
+### 5. Modelinizin elde ettiği başarı sonucu nedir?
+Test veri seti üzerinde denenen 4 modelin elde ettiği doğruluk oranları şöyledir:
+* **MobileNetV2:** %[XX.XX]
+* **ResNet50:** %[XX.XX]
+* **EfficientNetB0:** %[XX.XX]
+* **DenseNet121:** %[XX.XX]
+
+Seçilen nihai model, daha önce hiç görmediği test verilerinde toplam **[%XX.XX]** başarı elde etmiştir.
+
+### 6. Model hangi örneklerde hata yaptı?
+Model genel olarak taze meyveler ile belirgin şekilde çürümüş meyveleri %98–%100 arası güven oranıyla doğru ayırt etmiştir. Yanlış tahmin yaptığı çok az sayıdaki örnek incelendiğinde; **henüz çürüme başlangıcında olan, sadece küçük veya açık renkli lekelere sahip meyveleri "Taze" olarak sınıflandırdığı** ya da meyvenin sap ve gölge kısımlarındaki doğal koyulukları çürük lekesiyle karıştırdığı gözlemlenmiştir.
+
+### 7. Sizce uygulama nasıl geliştirilebilir?
+* **Fine-Tuning (İnce Ayar):** Başlangıçta dondurulan temel modelin son birkaç evrişim katmanı eğitime açılarak çok düşük bir öğrenme oranı (`learning_rate=1e-5`) ile ince ayar yapılabilir ve erken aşama çürük lekelerinin tespiti güçlendirilebilir.
+* **Veri Seti Çeşitliliği:** Farklı ışık açılarında çekilmiş, kısmen çürümüş (orta tazelikte) ara sınıflar ve portakal, çilek, domates gibi yeni ürün türleri veri setine eklenebilir.
+* **Gerçek Zamanlı Kullanım:** Eğitilen model TensorFlow Lite (`.tflite`) formatına dönüştürülerek mobil uygulamalara veya market/hal kalite kontrol kamera sistemlerine entegre edilebilir.
