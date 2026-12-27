@@ -16,7 +16,6 @@ Bu proje, **Transfer Learning (Transfer Öğrenmesi)** yöntemini kullanarak mey
 - [Model Mimarisi ve Yöntem](#-model-mimarisi-ve-yöntem)
 - [Deneysel Karşılaştırma Sonuçları](#-deneysel-karşılaştırma-sonuçları)
 - [Örnek Tahminler ve Hata Analizi](#-örnek-tahminler-ve-hata-analizi)
-- [Kurulum ve Çalıştırma](#-kurulum-ve-çalıştırma)
 - [Değerlendirme Soruları ve Yanıtları](#-değerlendirme-soruları-ve-yanıtları)
 
 ---
@@ -30,7 +29,7 @@ Bu proje, **Transfer Learning (Transfer Öğrenmesi)** yöntemini kullanarak mey
   * `rottenapples` — **Çürük Elma**
   * `freshbanana` — **Taze Muz**
   * `rottenbanana` — **Çürük Muz**
-* **Veri Bölümleme Stratejisi:** Eğitim (`train`) dizinindeki görüntüler %80 Eğitim (`Training`) ve %20 Doğrulama (`Validation`) olarak ayrılmıştır. Modelin eğitim süreci boyunca hiç görmediği `test` dizini ise nihai performans ölçümü ve örnek tahminler için kullanılmıştır.
+* **Veri Bölümleme Stratejisi:** Eğitim (`train`) dizinindeki görüntüler %80 Eğitim (`Training`, 6.274 görüntü) ve %20 Doğrulama (`Validation`, 1.566 görüntü) olarak ayrılmıştır. Modelin eğitim süreci boyunca hiç görmediği `test` dizini (1.907 görüntü) ise nihai performans ölçümü ve örnek tahminler için kullanılmıştır.
 
 ---
 
@@ -41,7 +40,7 @@ Bu proje, **Transfer Learning (Transfer Öğrenmesi)** yöntemini kullanarak mey
    * Aşırı öğrenmeyi (overfitting) engellemek için eğitim verilerine rastgele döndürme (`rotation_range=20`), yakınlaştırma (`zoom_range=0.15`) ve yatay çevirme (`horizontal_flip=True`) uygulanmıştır.
 2. **Transfer Learning Yapılandırması:**
    * ImageNet ağırlıklarıyla yüklenen temel modellerin evrişimli katmanları dondurulmuş (`trainable = False`) ve orijinal sınıflandırma katmanları çıkarılmıştır.
-   * Dondurulan taban modelin üzerine problemimize özel sınıflandırma katmanları eklenmiştir:
+   * Dondurulan taban modelin üzerine probleme özel sınıflandırma katmanları eklenmiştir:
      ```text
      Base Model (Frozen) ──▶ GlobalAveragePooling2D ──▶ Dropout(0.3) ──▶ Dense(128, ReLU) ──▶ Dropout(0.2) ──▶ Dense(4, Softmax)
      ```
@@ -49,6 +48,7 @@ Bu proje, **Transfer Learning (Transfer Öğrenmesi)** yöntemini kullanarak mey
    * **Optimizasyon:** `Adam` (`learning_rate = 0.001`)
    * **Kayıp Fonksiyonu:** `categorical_crossentropy`
    * **Batch Size:** `32` | **Epoch:** `6`
+   * **Donanım:** Google Colab — NVIDIA T4 GPU
 
 ---
 
@@ -58,21 +58,23 @@ Aynı eğitim ve test verileri üzerinde çalıştırılan 4 farklı hazır mode
 
 | Sıra | Model Mimarisi | Test Doğruluğu (%) | Test Kaybı (Loss) | Eğitim Süresi (sn) | Toplam Parametre |
 | :---: | :--- | :---: | :---: | :---: | :---: |
-| **1** | **[1. Model Adı]** | **%[XX.XX]** | **[0.XXXX]** | **[XX.X]** | **[X,XXX,XXX]** |
-| **2** | **[2. Model Adı]** | %[XX.XX] | [0.XXXX] | [XX.X] | [X,XXX,XXX] |
-| **3** | **[3. Model Adı]** | %[XX.XX] | [0.XXXX] | [XX.X] | [X,XXX,XXX] |
-| **4** | **[4. Model Adı]** | %[XX.XX] | [0.XXXX] | [XX.X] | [X,XXX,XXX] |
+| **1** | **EfficientNetB0** | **%99.84** | **0.0042** | **828.6** | **4,214,055** |
+| **2** | **ResNet50** | %99.74 | 0.0068 | 832.0 | 23,850,500 |
+| **3** | **DenseNet121** | %99.63 | 0.0094 | 883.1 | 7,169,220 |
+| **4** | **MobileNetV2** | %99.32 | 0.0151 | 839.5 | 2,422,468 |
 
 ### Eğitim ve Doğruluk Karşılaştırma Grafiği
-![Model Karşılaştırma Grafiği](images/model_karsilastirma.png)
+![Model Karşılaştırma Grafiği](imagesmodel_karsilastirma.png)
+
+*Sol grafik, 4 modelin epoch bazlı doğrulama (validation) başarısını; sağ grafik ise test veri setindeki nihai doğruluk oranlarını karşılaştırmaktadır.*
 
 ---
 
 ## 🔍 Örnek Tahminler ve Hata Analizi
 
-Nihai model olarak seçilen **[1. Model Adı]** mimarisinin daha önce hiç görmediği test görüntüleri üzerindeki **5 doğru** ve **3 yanlış** tahmin sonucu aşağıda görselleştirilmiştir:
+Nihai model olarak seçilen **EfficientNetB0** mimarisinin daha önce hiç görmediği test görüntüleri üzerindeki **5 doğru** ve **3 yanlış** tahmin sonucu aşağıda görselleştirilmiştir:
 
-![Örnek Tahmin Sonuçları](images/ornek_tahminler.png)
+![Örnek Tahmin Sonuçları](imagesornek_tahminler.png)
 
 ---
 
@@ -83,12 +85,15 @@ Depodaki `fruit_freshness_classification.ipynb` dosyasını Google Colab üzerin
 
 ### 2. Yerel Ortamda Çalıştırma
 ```bash
-git clone [https://github.com/KULLANICI-ADIN/fruit-freshness-transfer-learning.git](https://github.com/KULLANICI-ADIN/fruit-freshness-transfer-learning.git)
-cd fruit-freshness-transfer-learning
+git clone https://github.com/ibrahimturkoz/Meyve-Tazelik-Tespiti-Taze-ve-Curuk-Meyve-Siniflandirma-.git
+cd Meyve-Tazelik-Tespiti-Taze-ve-Curuk-Meyve-Siniflandirma-
 pip install -r requirements.txt
 python fruit_freshness_classification.py
 ```
-## Kısa Sonuç ve Değerlendirme
+
+---
+
+## 📝 Değerlendirme Soruları ve Yanıtları
 
 ### 1. Hangi problemi seçtiniz?
 Gıda kalite kontrolü ve tarım teknolojileri alanında kullanılabilecek **"Meyve Tazelik Tespiti (Taze ve Çürük Meyve Sınıflandırma)"** problemini seçtim. Uygulama; görüntüdeki meyvenin türünü (elma veya muz) ve taze mi yoksa çürük mü olduğunu otomatik olarak sınıflandırmaktadır (`Taze Elma`, `Çürük Elma`, `Taze Muz`, `Çürük Muz` olmak üzere 4 sınıf).
@@ -100,16 +105,16 @@ Kaggle platformunda açık erişimli olarak paylaşılan **"Fruits Fresh and Rot
 Transfer Learning kapsamında en uygun mimariyi belirlemek amacıyla ImageNet veri setiyle önceden eğitilmiş **4 farklı hazır model** aynı veri seti ve hiperparametrelerle (6 epoch, Adam optimizer, 224x224 giriş boyutu) test edilmiştir: **MobileNetV2**, **ResNet50**, **EfficientNetB0** ve **DenseNet121**.
 
 ### 4. Neden bu modeli tercih ettiniz?
-Yapılan 4'lü deneysel karşılaştırma sonucunda **[Tablodaki 1. Modelin Adı]** modeli daha önce hiç görmediği test veri setinde **[%XX.XX]** doğruluk oranı ve **[0.XXXX]** kayıp değeri ile en yüksek başarıyı elde etmiştir. Mimari derinlik, parametre verimliliği, eğitim süresi ve meyve yüzeyindeki renk değişimleri ile çürük lekelerini ayırt etme performansı birlikte değerlendirilerek nihai tahmin modeli olarak **[Tablodaki 1. Modelin Adı]** tercih edilmiştir.
+Yapılan 4'lü deneysel karşılaştırma sonucunda **EfficientNetB0** modeli daha önce hiç görmediği test veri setinde **%99.84** doğruluk oranı ve **0.0042** kayıp değeri ile en yüksek başarıyı elde etmiştir. Ayrıca yalnızca 4,2 milyon parametre ile en düşük parametre sayısına sahip modellerden biri olması, eğitim süresinin diğer modellerle kıyaslanabilir olması ve meyve yüzeyindeki renk değişimleri ile çürük lekelerini ayırt etme performansı birlikte değerlendirilerek nihai tahmin modeli olarak **EfficientNetB0** tercih edilmiştir.
 
 ### 5. Modelinizin elde ettiği başarı sonucu nedir?
 Test veri seti üzerinde denenen 4 modelin elde ettiği doğruluk oranları şöyledir:
-* **MobileNetV2:** %[XX.XX]
-* **ResNet50:** %[XX.XX]
-* **EfficientNetB0:** %[XX.XX]
-* **DenseNet121:** %[XX.XX]
+* **EfficientNetB0:** %99.84
+* **ResNet50:** %99.74
+* **DenseNet121:** %99.63
+* **MobileNetV2:** %99.32
 
-Seçilen nihai model, daha önce hiç görmediği test verilerinde toplam **[%XX.XX]** başarı elde etmiştir.
+Seçilen nihai model (EfficientNetB0), daha önce hiç görmediği test verilerinde toplam **%99.84** başarı elde etmiştir.
 
 ### 6. Model hangi örneklerde hata yaptı?
 Model genel olarak taze meyveler ile belirgin şekilde çürümüş meyveleri %98–%100 arası güven oranıyla doğru ayırt etmiştir. Yanlış tahmin yaptığı çok az sayıdaki örnek incelendiğinde; **henüz çürüme başlangıcında olan, sadece küçük veya açık renkli lekelere sahip meyveleri "Taze" olarak sınıflandırdığı** ya da meyvenin sap ve gölge kısımlarındaki doğal koyulukları çürük lekesiyle karıştırdığı gözlemlenmiştir.
