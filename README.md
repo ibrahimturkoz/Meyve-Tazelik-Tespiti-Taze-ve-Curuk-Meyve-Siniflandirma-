@@ -62,12 +62,6 @@ Aynı eğitim ve test verileri üzerinde çalıştırılan 4 farklı hazır mode
 | **2** | **ResNet50** | %99.74 | 0.0068 | 832.0 | 23,850,500 |
 | **3** | **DenseNet121** | %99.63 | 0.0094 | 883.1 | 7,169,220 |
 | **4** | **MobileNetV2** | %99.32 | 0.0151 | 839.5 | 2,422,468 |
-
-### Eğitim ve Doğruluk Karşılaştırma Grafiği
-![Model Karşılaştırma Grafiği](imagesmodel_karsilastirma.png)
-
-*Sol grafik, 4 modelin epoch bazlı doğrulama (validation) başarısını; sağ grafik ise test veri setindeki nihai doğruluk oranlarını karşılaştırmaktadır.*
-
 ---
 
 ## 🔍 Örnek Tahminler ve Hata Analizi
